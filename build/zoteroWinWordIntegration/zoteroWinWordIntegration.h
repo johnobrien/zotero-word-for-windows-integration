@@ -148,6 +148,7 @@ typedef struct Document {
 	bool statusScreenUpdating;
 	bool restoreTrackChanges;
 	short insertTextIntoNote;
+	bool noProofing;
 	
 	listNode_t* allocatedFieldsStart;
 	listNode_t* allocatedFieldsEnd;
@@ -247,6 +248,8 @@ extern "C" {
 									                                long bodyIndent, unsigned long lineSpacing,
 	                                                                unsigned long entrySpacing, long tabStops[],
 									                                unsigned long tabStopCount);
+	__declspec(dllexport) statusCode __stdcall setNoProofing(document_t *doc, const wchar_t fieldType[],
+									                         bool noProofing, bool updateExisting);
 	__declspec(dllexport) statusCode __stdcall exportDocument(document_t *doc, const wchar_t fieldType[], const wchar_t importInstructions[]);
 	__declspec(dllexport) statusCode __stdcall importDocument(document_t *doc, const wchar_t fieldType[], bool* returnValue);
 	__declspec(dllexport) statusCode __stdcall insertText(document_t *doc, const wchar_t htmlString[]);

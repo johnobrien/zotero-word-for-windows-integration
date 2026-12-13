@@ -140,6 +140,11 @@ function init() {
 		convert: lib.declare("convert", ctypes.stdcall_abi, statusCode, document_t.ptr,
 			field_t.ptr.ptr, ctypes.unsigned_long, ctypes.jschar.ptr, ctypes.unsigned_short.ptr),
 		
+		// statusCode setNoProofing(document_t *doc, const wchar_t fieldType[],
+		//                         bool noProofing, bool updateExisting);
+		setNoProofing: lib.declare("setNoProofing", ctypes.stdcall_abi, statusCode, document_t.ptr,
+			ctypes.jschar.ptr, ctypes.bool, ctypes.bool),
+		
 		// statusCode cleanup(Document *doc);
 		cleanup: lib.declare("cleanup", ctypes.stdcall_abi, statusCode, document_t.ptr),
 
@@ -261,6 +266,7 @@ Application.prototype = {
 	supportedNotes: ["footnote", "endnote"],
 	supportsImportExport: true,
 	supportsTextInsertion: true,
+	supportsNoProofing: true,
 	outputFormat: "rtf",
 	processorName: "Word"
 };
@@ -396,6 +402,12 @@ Document.prototype = {
 		checkStatus(f.convert(this._document_t, field_t.ptr.array()(fields),
 			fields.length, ctypes.jschar.array()(toFieldType),
 			ctypes.unsigned_short.array()(toNoteTypes)));
+	},
+	
+	setNoProofing: function(fieldType, noProofing, updateExisting) {
+		Zotero.debug(`ZoteroWinWordIntegration: setNoProofing ${noProofing} ${updateExisting}`, 4);
+		checkIfFreed(this._documentStatus);
+		checkStatus(f.setNoProofing(this._document_t, fieldType, noProofing, updateExisting));
 	},
 	
 	cleanup: function() {

@@ -219,6 +219,7 @@ statusCode __stdcall getDocument(const wchar_t documentName[], document_t** retu
 	doc->allocatedFieldListsStart = NULL;
 	doc->allocatedFieldListsEnd = NULL;
 	doc->insertTextIntoNote = 0;
+	doc->noProofing = false;
 
 	*returnValue = doc;
 	return STATUS_OK;
@@ -821,6 +822,30 @@ statusCode __stdcall setBibliographyStyle(document_t *doc, long firstLineIndent,
 	}
 
     return STATUS_OK;
+	HANDLE_EXCEPTIONS_END
+}
+
+// Sets whether the text of fields is excluded from spelling and grammar checks.
+// If updateExisting is true, also applies the setting to the fields already in the document.
+statusCode __stdcall setNoProofing(document_t *doc, const wchar_t fieldType[],
+								   bool noProofing, bool updateExisting) {
+	HANDLE_EXCEPTIONS_BEGIN
+	doc->noProofing = noProofing;
+	if(!updateExisting) return STATUS_OK;
+
+	setScreenUpdatingStatus(doc, false);
+
+	listNode_t *fields;
+	ENSURE_OK(getFields(doc, fieldType, &fields));
+	listNode_t *fieldsStart = fields;
+	while (fields != NULL) {
+		field_t *field = (field_t *)fields->value;
+		field->comContentRange.put_NoProofing(noProofing ? -1 /*True*/ : 0);
+		fields = fields->next;
+	}
+	freeFieldList(fieldsStart, false);
+
+	return STATUS_OK;
 	HANDLE_EXCEPTIONS_END
 }
 
