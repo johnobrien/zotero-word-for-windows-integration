@@ -429,6 +429,10 @@ statusCode __stdcall setText(field_t* field, const wchar_t string[], bool isRich
 		}
 	}
 
+	// Mark the field text as "do not check spelling or grammar", so that author names
+	// and titles in citations and bibliographies do not get flagged by the spell checker
+	field->comContentRange.put_NoProofing(-1 /*True*/);
+
 	// Restore the selection to the end of a bookmark
 	if(restoreSelectionToEnd) {
 		CRange comRange = field->comContentRange.get_Duplicate();
